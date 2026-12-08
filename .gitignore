@@ -1,0 +1,28 @@
+# Go
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+go.work.sum
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Editores / SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*

@@ -1,0 +1,29 @@
+### Pruébalo con la extensión "REST Client" de VS Code (o copia los curl de la cartilla)
+@base = http://localhost:8081
+
+### Health
+GET {{base}}/healthz
+
+### Crear producto
+POST {{base}}/v1/products
+Content-Type: application/json
+
+{
+  "sku": "MUG-0001",
+  "name": "Taza Nebulosa",
+  "description": "Cerámica esmaltada, 350 ml",
+  "price": { "amount_cents": 1500, "currency": "USD" },
+  "stock": 25
+}
+
+### Crear producto inválido (debe dar 422 con TODOS los campos)
+POST {{base}}/v1/products
+Content-Type: application/json
+
+{ "sku": "mug1", "name": "x", "price": { "amount_cents": 0, "currency": "usd" }, "stock": -1 }
+
+### Listar / buscar
+GET {{base}}/v1/products?q=taza&limit=10&offset=0
+
+### Obtener por id (reemplaza el id por el que devolvió el POST)
+GET {{base}}/v1/products/REEMPLAZAME
