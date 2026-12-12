@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     U[Angular 22<br/>web] -->|REST + SSE| GW[gateway / BFF<br/>Go]
-    GW -->|REST → gRPC en M15| ID[identity-svc]
+    GW -->|REST → gRPC en M18| ID[identity-svc]
     GW --> CAT[catalog-svc]
     GW --> CART[cart-svc]
     GW --> ORD[order-svc]
@@ -23,6 +23,8 @@ flowchart LR
     K -- order.created --> CAT
     CAT -- stock.* --> K
     K --> NOTIF[notification-svc]
+    K -- order.confirmed --> INS[insights-svc<br/>Python · pandas]
+    GW --> INS
     NOTIF --> SQS[(SQS · floci)] --> SES[(SES · floci)]
     K -- order.status --> GW
     GW -. SSE estado del pedido .-> U
@@ -30,17 +32,34 @@ flowchart LR
 
 ## Servicios
 
-| Servicio | Responsabilidad | Persistencia | Habla por |
-|---|---|---|---|
-| `gateway` | Punto de entrada único, valida JWT, rate limit, agrega respuestas, SSE hacia el navegador | — | HTTP, gRPC, Kafka (consume) |
-| `identity` | Registro, login, JWT de acceso + refresh tokens | Postgres | HTTP |
-| `catalog` | Productos, búsqueda, imágenes, **reservas de stock** | Postgres + S3 | HTTP, Kafka |
-| `cart` | Carrito por usuario con TTL | DynamoDB | HTTP |
-| `order` | Checkout, máquina de estados del pedido, **orquesta la saga** | Postgres (+ outbox) | HTTP, Kafka |
-| `payment` | Pagos simulados (aprobado / rechazado / timeout), idempotencia, webhooks | Postgres | Kafka |
-| `notification` | Correos de confirmación | SQS → SES | Kafka, SQS |
+| Servicio | Lenguaje | Responsabilidad | Persistencia | Habla por |
+|---|---|---|---|---|
+| `gateway` | 🐹 Go | Punto de entrada único, valida JWT, rate limit, agrega respuestas, SSE hacia el navegador | — | HTTP, gRPC, Kafka (consume) |
+| `identity` | 🐍 Python (FastAPI) | Registro, login, JWT de acceso + refresh tokens | Postgres | HTTP |
+| `catalog` | 🐹 Go | Productos, búsqueda, imágenes, **reservas de stock** | Postgres + S3 | HTTP, Kafka |
+| `cart` | 🐹 Go | Carrito por usuario con TTL | DynamoDB | HTTP |
+| `order` | 🐹 Go | Checkout, máquina de estados del pedido, **orquesta la saga** | Postgres (+ outbox) | HTTP, Kafka |
+| `payment` | 🐍 Python (asyncio) | Pagos simulados (aprobado / rechazado / timeout), idempotencia, webhooks | Postgres | Kafka |
+| `notification` | 🐍 Python | Correos de confirmación (plantillas Jinja2) | SQS → SES | Kafka, SQS |
+| `insights` | 🐍 Python (pandas) | "Más vendidos", "comprados juntos" a partir de los eventos de pedidos | Postgres | Kafka (consume), HTTP |
+
+### Stack por lenguaje
+
+| | 🐹 Go | 🐍 Python |
+|---|---|---|
+| HTTP | `net/http` (stdlib) | FastAPI + Pydantic v2 |
+| SQL | `pgx` + migraciones | SQLAlchemy 2 async + Alembic |
+| Kafka | `franz-go` | `aiokafka` |
+| AWS (floci) | AWS SDK for Go v2 | `boto3` / `aioboto3` |
+| Tests | `testing` + testcontainers | `pytest` + testcontainers |
+| Calidad | `gofmt`, `go vet`, `golangci-lint` | `ruff`, `mypy --strict` |
+| Dependencias | `go.mod` | `uv` + `pyproject.toml` |
+
+Los dos lenguajes solo se conocen a través de **contratos** (OpenAPI para REST, AsyncAPI + JSON Schema para eventos, M13). Si un servicio se reescribiera en otro lenguaje, nadie más tendría que enterarse.
 
 ## Principios (las "buenas prácticas" que vamos a practicar)
+
+0. **Contract-first y políglota**: Go y Python conviven; el contrato es la frontera, no el lenguaje.
 
 1. **Arquitectura hexagonal** (puertos y adaptadores): el dominio no importa nada de HTTP, SQL ni Kafka.
 2. **Database per service**: ningún servicio lee la base de otro.
@@ -93,7 +112,7 @@ Todos los eventos usan un sobre estilo **CloudEvents** en JSON:
 }
 ```
 
-Los esquemas concretos se definen en el módulo de Kafka (M11).
+Los esquemas concretos se definen en el módulo de contratos (M13).
 
 ## Despliegue (fase 4): tu PC como servidor
 

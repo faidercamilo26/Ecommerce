@@ -52,7 +52,7 @@ func NewProduct(id ProductID, p NewProductParams, now time.Time) (Product, error
 	return Product{}, ErrNotImplemented
 }
 
-// TODO(M02.2) DecreaseStock descuenta unidades del inventario (se usará al reservar stock en la saga, M13).
+// TODO(M02.2) DecreaseStock descuenta unidades del inventario (se usará al reservar stock en la saga, M15).
 //   - qty <= 0           → ErrInvalidQuantity.
 //   - qty > p.Stock      → error que envuelva ErrInsufficientStock y diga cuánto se pidió y cuánto hay,
 //     ej: "requested 5, available 2: insufficient stock". El stock NO cambia.

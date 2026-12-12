@@ -27,7 +27,7 @@ Construir tu primer microservicio "de verdad": API REST de productos con la libr
 | `adapters/memory` | mapas y mutex | HTTP |
 | `cmd/catalog` | **todo**: conecta las piezas (composition root) | — |
 
-**¿Para qué tanto lío?** Porque en M03 cambias memoria → Postgres sin tocar `domain` ni `app`. En M12 agregas Kafka como otro adaptador de entrada. Y puedes testear cada capa aislada (fíjate que los tests del handler usan un `fakeService`).
+**¿Para qué tanto lío?** Porque en M03 cambias memoria → Postgres sin tocar `domain` ni `app`. En M14 agregas Kafka como otro adaptador de entrada. Y puedes testear cada capa aislada (fíjate que los tests del handler usan un `fakeService`).
 
 > Regla práctica de Go: **"acepta interfaces, devuelve structs"**, y define la interfaz donde se USA, no donde se implementa. Mira `app.Repository` (definida en `app`, implementada en `memory`) y `httpapi.CatalogService` (definida en `httpapi`, implementada en `app`).
 
@@ -203,7 +203,7 @@ func Version(v string) func(http.Handler) http.Handler {
 ### 🛠️ `TODO(M02.14)` run + graceful shutdown
 
 ### 🧠 Graceful shutdown
-Cuando Kubernetes (M20) quiere reemplazar tu pod, envía `SIGTERM` y espera (30 s por defecto) antes de matarlo. Si en ese momento estás procesando un pago… tienes que **terminar lo que está en curso** sin aceptar trabajo nuevo.
+Cuando Kubernetes (M22) quiere reemplazar tu pod, envía `SIGTERM` y espera (30 s por defecto) antes de matarlo. Si en ese momento estás procesando un pago… tienes que **terminar lo que está en curso** sin aceptar trabajo nuevo.
 
 Ejemplo parecido — un worker que procesa algo cada segundo y se apaga limpiamente:
 ```go

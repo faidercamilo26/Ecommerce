@@ -51,7 +51,7 @@ El repo aún no es un repositorio Git. Inicialízalo, revisa qué va a entrar (y
 > git init -b main && git add . && git status   # ¡lee lo que vas a commitear!
 > git commit -m "chore: estructura inicial"
 > ```
-> Convención de mensajes que usaremos: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`). Los pipelines de CI (M18) dependerán de ella.
+> Convención de mensajes que usaremos: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`). Los pipelines de CI (M21) dependerán de ella.
 
 ### TODO(M00.3b) — Sube el repo a GitHub (público)
 Crea un repositorio **público** en GitHub y sube `main`. ¿Por qué público? Los repos públicos tienen minutos **ilimitados** de GitHub Actions y GHCR gratis para imágenes públicas: es la base de todo el CI/CD real de la fase 4 (desplegaremos en tu propio PC).
