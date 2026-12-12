@@ -82,3 +82,17 @@ func TestCartTotal(t *testing.T) {
 		t.Fatalf("mezcla de monedas: err = %v", err)
 	}
 }
+
+// Un error en una línea del MEDIO no puede "tragarse" en silencio:
+// el carrito NO vale 0, es inválido.
+func TestCartTotal_ErrorInTheMiddleIsNotSwallowed(t *testing.T) {
+	items := []LineItem{
+		{SKU: "TSH-0001", Price: mustMoney(t, 2500, "USD"), Qty: 2},
+		{SKU: "MUG-0001", Price: mustMoney(t, 1299, "USD"), Qty: -1},
+		{SKU: "CAP-0001", Price: mustMoney(t, 700, "USD"), Qty: 1},
+	}
+	got, err := CartTotal(items, "USD")
+	if !errors.Is(err, ErrNegativeAmount) {
+		t.Fatalf("got (%q, %v), quería un error que envuelva ErrNegativeAmount", got, err)
+	}
+}

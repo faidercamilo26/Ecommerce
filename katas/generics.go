@@ -1,5 +1,7 @@
 package katas
 
+import "fmt"
+
 // Genéricos: funciones que trabajan con CUALQUIER tipo T, verificadas en compilación.
 // Los usaremos en el catálogo y el carrito para no repetir loops.
 
@@ -8,27 +10,45 @@ package katas
 //   - Si nada pasa el filtro, devuelve un slice vacío NO nil ([]T{}): al serializar a JSON
 //     un slice nil se vuelve `null` y uno vacío `[]` — el front lo agradecerá.
 func Filter[T any](items []T, keep func(T) bool) []T {
-	return nil
+	filtered := make([]T, 0)
+	for _, item := range items {
+		if keep(item) {
+			filtered = append(filtered, item)
+		}
+	}
+	return filtered
 }
 
 // TODO(M01.9b) Map transforma cada elemento de []T en U. Mismo largo que la entrada.
 // Pista de rendimiento: si conoces el tamaño final, ¿cómo evitas que append re-asigne memoria?
 func Map[T, U any](items []T, fn func(T) U) []U {
-	return nil
+	result := make([]U, len(items))
+	for i, item := range items {
+		result[i] = fn(item)
+	}
+	return result
 }
 
 // TODO(M01.9c) Reduce "pliega" el slice en un solo valor empezando en initial.
 //
 //	Reduce([]int{1,2,3}, 0, func(acc, x int) int { return acc + x }) → 6
 func Reduce[T, A any](items []T, initial A, fn func(acc A, item T) A) A {
-	var zero A
-	return zero
+	acc := initial
+	for _, item := range items {
+		acc = fn(acc, item)
+	}
+	return acc
 }
 
 // TODO(M01.9d) GroupBy agrupa elementos por una clave, CONSERVANDO el orden original dentro de cada grupo.
 // Fíjate en la restricción `comparable`: ¿por qué la clave de un map la necesita?
 func GroupBy[T any, K comparable](items []T, key func(T) K) map[K][]T {
-	return nil
+	result := make(map[K][]T)
+	for _, item := range items {
+		k := key(item)
+		result[k] = append(result[k], item)
+	}
+	return result
 }
 
 // LineItem es una línea de un carrito: un producto y cuántas unidades.
@@ -46,5 +66,21 @@ type LineItem struct {
 //   - Reto: intenta escribirla usando tus propias Reduce/Map. ¿Queda más legible o menos?
 //     (en Go la respuesta honesta muchas veces es "un for es más claro").
 func CartTotal(items []LineItem, currency string) (Money, error) {
-	return Money{}, ErrNotImplemented
+	total, err := NewMoney(0, currency)
+	if err != nil {
+		return Money{}, err
+	}
+
+	for _, item := range items {
+		lineTotal, err := item.Price.Multiply(item.Qty)
+		if err != nil {
+			return Money{}, fmt.Errorf("item %q: %w", item.SKU, err)
+		}
+		total, err = total.Add(lineTotal)
+		if err != nil {
+			return Money{}, fmt.Errorf("item %q: %w", item.SKU, err)
+		}
+	}
+
+	return total, nil
 }
