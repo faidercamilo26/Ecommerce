@@ -7,7 +7,7 @@ help: ## Muestra esta ayuda
 
 .PHONY: todos
 todos: ## Lista los TODO(Mxx) pendientes
-	@grep -rn "TODO(M" --include=*.go --include=*.ts . || echo "🎉 No quedan TODOs"
+	@grep -rn "TODO(M" --include=*.go --include=*.py --include=*.ts . || echo "🎉 No quedan TODOs"
 
 .PHONY: check-m01
 check-m01: ## Verifica el módulo M01 (katas de Go)

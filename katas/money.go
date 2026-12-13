@@ -2,7 +2,10 @@
 // Lee docs/cartilla/M01-go-esencial.md antes de empezar.
 package katas
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // ErrNotImplemented lo devuelven las funciones que todavía no has implementado.
 // Cuando termines un TODO, esta variable ya no debería aparecer en esa función.
@@ -30,7 +33,21 @@ type Money struct {
 //   - cents < 0 → ErrNegativeAmount.
 //   - Si todo está bien, devuelve el Money y nil.
 func NewMoney(cents int64, currency string) (Money, error) {
-	return Money{}, ErrNotImplemented
+	if len(currency) != 3 {
+		return Money{}, ErrInvalidCurrency
+	}
+
+	for i := range 3 {
+		if currency[i] < 'A' || currency[i] > 'Z' {
+			return Money{}, ErrInvalidCurrency
+		}
+	}
+
+	if cents < 0 {
+		return Money{}, ErrNegativeAmount
+	}
+
+	return Money{cents: cents, currency: currency}, nil
 }
 
 // Cents devuelve la cantidad en centavos.
@@ -47,14 +64,23 @@ func (m Money) IsZero() bool { return m.cents == 0 }
 //     y que mencione ambas monedas en el mensaje, ej: "add USD + COP: currency mismatch".
 //   - No modifica m ni other (fíjate que el receptor es por valor).
 func (m Money) Add(other Money) (Money, error) {
-	return Money{}, ErrNotImplemented
+
+	if m.currency != other.currency {
+		return Money{}, fmt.Errorf("add %q + %q: %w", m.currency, other.currency, ErrCurrencyMismatch)
+	}
+	return Money{cents: m.cents + other.cents, currency: m.currency}, nil
 }
 
 // TODO(M01.3) Multiply multiplica por una cantidad de unidades (precio × cantidad).
 //   - qty < 0 → ErrNegativeAmount.
 //   - qty == 0 es válido y da 0 en la misma moneda.
 func (m Money) Multiply(qty int) (Money, error) {
-	return Money{}, ErrNotImplemented
+
+	if qty < 0 {
+		return Money{}, ErrNegativeAmount
+	}
+
+	return Money{cents: m.cents * int64(qty), currency: m.currency}, nil
 }
 
 // TODO(M01.4) String implementa fmt.Stringer.
@@ -64,5 +90,7 @@ func (m Money) Multiply(qty int) (Money, error) {
 //	Money{5,    "USD"} → "USD 0.05"
 //	Money{150000,"COP"} → "COP 1500.00"
 func (m Money) String() string {
-	return ""
+	units := m.cents / 100
+	cents := m.cents % 100
+	return fmt.Sprintf("%s %d.%02d", m.currency, units, cents)
 }

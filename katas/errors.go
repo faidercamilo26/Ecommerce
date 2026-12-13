@@ -1,6 +1,9 @@
 package katas
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // ErrNotFound indica que algo no existe. Es un error centinela.
 var ErrNotFound = errors.New("not found")
@@ -18,7 +21,7 @@ type ValidationError struct {
 //
 //	&ValidationError{Field: "sku", Message: "bad format"} → "validation failed on sku: bad format"
 func (e *ValidationError) Error() string {
-	return ""
+	return fmt.Sprintf("validation failed on %s: %s", e.Field, e.Message)
 }
 
 // TODO(M01.6) ValidateSKU valida un código de producto (SKU).
@@ -29,7 +32,20 @@ func (e *ValidationError) Error() string {
 // Restricción didáctica: hazlo SIN el paquete regexp (recorre el string).
 // Pregunta extra: ¿recorres bytes o runes? ¿Por qué importa con "ÑAÑ-0001"?
 func ValidateSKU(sku string) error {
-	return ErrNotImplemented
+	if len(sku) != 8 || sku[3] != '-' {
+		return &ValidationError{Field: "sku", Message: "must match format AAA-0000"}
+	}
+	for i := 0; i < 3; i++ {
+		if sku[i] < 'A' || sku[i] > 'Z' {
+			return &ValidationError{Field: "sku", Message: "first 3 characters must be uppercase letters"}
+		}
+	}
+	for i := 4; i < 8; i++ {
+		if sku[i] < '0' || sku[i] > '9' {
+			return &ValidationError{Field: "sku", Message: "last 4 characters must be digits"}
+		}
+	}
+	return nil
 }
 
 // TODO(M01.7) FindStock busca el stock de un SKU en un mapa.
@@ -37,5 +53,10 @@ func ValidateSKU(sku string) error {
 //     ej: `find stock "TSH-0001": not found`.
 //   - Si el mapa es nil, debe comportarse igual que un mapa vacío (¿leer de un map nil hace panic?).
 func FindStock(stock map[string]int, sku string) (int, error) {
-	return 0, ErrNotImplemented
+	value, ok := stock[sku]
+	if !ok {
+		return 0, fmt.Errorf("find stock %q: %w", sku, ErrNotFound)
+	}
+
+	return value, nil
 }

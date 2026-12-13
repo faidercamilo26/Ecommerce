@@ -23,7 +23,7 @@ func main() {
 
 // TODO(M02.14) run arma y arranca el servicio. Pasos:
 //
-//  1. Logger: slog.New(slog.NewJSONHandler(os.Stdout, nil)). Logs en JSON = fáciles de indexar (M17).
+//  1. Logger: slog.New(slog.NewJSONHandler(os.Stdout, nil)). Logs en JSON = fáciles de indexar (M20).
 //  2. Contexto que se cancela con Ctrl+C o SIGTERM (lo que manda Docker/Kubernetes al apagar):
 //     signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 //  3. Wiring: memory.New() → app.NewService(repo, newID, time.Now) → httpapi.NewHandler(svc, logger)

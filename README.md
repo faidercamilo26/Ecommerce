@@ -5,7 +5,7 @@ E-commerce **event-driven** construido como **cartilla interactiva** para aprend
 | Capa | Tecnología |
 |---|---|
 | Frontend | Angular 22 (zoneless, signals, `httpResource`, SSE) + TypeScript |
-| Backend | Go — microservicios con arquitectura hexagonal |
+| Backend | **Go** (catalog, cart, order, gateway) + **Python** con FastAPI (identity, payment, notification, insights) — microservicios hexagonales unidos por contratos |
 | Mensajería | Apache Kafka (KRaft) + SQS/SNS |
 | "Nube" | AWS emulado con **floci** (S3, DynamoDB, SQS, SNS, SES, Secrets Manager) |
 | Datos | PostgreSQL, DynamoDB, Redis/Valkey |
@@ -28,7 +28,7 @@ E-commerce **event-driven** construido como **cartilla interactiva** para aprend
 │   ├── arquitectura.md        # visión global, servicios, eventos
 │   └── cartilla/              # un archivo por módulo (M00, M01, ...)
 ├── katas/                     # ejercicios cortos de Go (M01)
-├── services/                  # microservicios Go (uno por carpeta)
+├── services/                  # microservicios Go y Python (uno por carpeta)
 │   └── catalog/
 ├── web/                       # Angular (llega en M06)
 ├── deploy/                    # compose, k8s, helm, terraform (llegan después)
